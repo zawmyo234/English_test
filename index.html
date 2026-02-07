@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>English Quiz</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;line-height:1.5}
+  h1,h2{text-align:center;margin:10px 0}
+  .card{border:1px solid #ddd;border-radius:14px;padding:16px;margin:14px 0}
+  .hidden{display:none}
+  #timer{font-weight:bold;color:#b00020;text-align:right}
+  .muted{color:#666;font-size:14px}
+  button{padding:10px 14px;border:0;border-radius:10px;cursor:pointer;background:#111;color:#fff}
+  button.secondary{background:#444}
+  input[type="text"]{padding:10px 12px;border:1px solid #ddd;border-radius:10px;width:min(320px,100%)}
+  .option{margin:10px 0}
+  .optlabel{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;cursor:pointer}
+  .optlabel input{margin-right:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+
+<h1>English Quiz</h1>
+
+<!-- READY SCREEN -->
+<div id="readyScreen" class="card">
+  <p><b>THE QUIZ DURATION IS 15 MINUTES.</b></p>
+  <p><b>ARE YOU READY TO START THE TEST?</b></p>
+
+  <div class="option">○ YES</div>
+  <div class="option">○ NO</div>
+
+  <div class="row">
+    <button id="btnYes">Select YES</button>
+    <button id="btnNo" class="secondary">Select NO</button>
+  </div>
+
+  <p id="cancelMsg" class="muted" style="display:none;color:#b00020;">
+    Quiz cancelled. Please refresh the page to run again.
+  </p>
+</div>
+
+<!-- NAME SCREEN -->
+<div id="nameScreen" class="card hidden">
+  <p><b>Enter your name:</b></p>
+  <div class="row">
+    <input type="text" id="username" placeholder="Your name" />
+    <button id="btnStart">Start Quiz</button>
+  </div>
+  <p class="muted">Timer starts when the quiz starts.</p>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="card hidden">
+  <div class="row" style="justify-content:space-between;">
+    <div id="progress" class="muted">Question 1 / 20</div>
+    <div id="timer">15:00</div>
+  </div>
+
+  <h2 id="qText"></h2>
+  <form id="optionsForm"></form>
+
+  <div class="row">
+    <button id="btnNext" disabled>Next</button>
+	<button id="btnBACK" disabled>BACK</button>
+  </div>
+
+  <p id="warn" class="muted"></p>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="card hidden">
+  <h2>Quiz Finished</h2>
+  <p id="resultText"></p>
+  <p class="muted">To try again, refresh the page.</p>
+</div>
+
+<script>
+/* ===== QUESTIONS (same as your C code) ===== */
+const quiz = [
+  {question:"People should be aware___the impact of technology on mental health.",
+   options:["A) for","B) about","C) of","D) with"], answer:"C", points:5},
+
+  {question:"The car broke down on the highway.",
+   options:["A) stopped working","B) broke into pieces","C) slowed down","D) was sold"], answer:"A", points:5},
+
+  {question:"She___to school every day.",
+   options:["A) go","B) goes","C) going","D) gone"], answer:"B", points:5},
+
+  {question:"She speaks English very___.",
+   options:["A) good","B) well","C) best","D) better"], answer:"B", points:5},
+
+  {question:"One child, two___.",
+   options:["A) childs","B) children","C) childes","D) childrens"], answer:"B", points:5},
+
+  {question:"The decision was made___the company's future.",
+   options:["A) regard","B) concerning","C) concern","D) concerns"], answer:"B", points:5},
+
+  {question:"I___my homework before dinner yesterday.",
+   options:["A) finish","B) finished","C) finishing","D) finishes"], answer:"B", points:5},
+
+  {question:"Which sentence is correct?",
+   options:[
+     "A) If it will rain, we stay home.",
+     "B) If it rains, we will stay home.",
+     "C) IF it rain, we will stayed home.",
+     "D) If it raining, we stay home."
+   ], answer:"B", points:5},
+
+  {question:"He said, \"I am tried.\"",
+   options:[
+     "A) He said he is tired.",
+     "B) He said he was tired.",
+     "C) He said I was tired.",
+     "D) He said he tired."
+   ], answer:"B", points:5},
+
+  {question:"I___a student.",
+   options:["A) is","B) are","C) am","D) be"], answer:"C", points:5},
+
+  {question:"She suggested to go home early.(Identify the error)",
+   options:["A) She","B) suggested","C) to go","D) early"], answer:"C", points:5},
+
+  {question:"Which word is a noun?",
+   options:["A) Run","B) Happy","C) Quickly","D) Teacher"], answer:"D", points:5},
+
+  {question:"Choose the correct passive sentence:",
+   options:[
+     "A) The letter wrote by him.",
+     "B) The letter was written by him.",
+     "C) The letter is write by him.",
+     "D) The letter has write by him."
+   ], answer:"B", points:5},
+
+  {question:"What does the word \"significant\" most nearly mean?",
+   options:["A) small","B) unimportant","C) noticeable","D) temporary"], answer:"C", points:5},
+
+  {question:"Choose the correct sentence:",
+   options:[
+     "A) Despite he was tired, he continued working.",
+     "B) Despite being tired, he continued working.",
+     "C) Despite of being tired, he continued working.",
+     "D) Despite tired, he continued working."
+   ], answer:"B", points:5},
+
+  {question:"Choose the correct sentence:",
+   options:[
+     "A) Where you are going?",
+     "B) Where are you going?",
+     "C) Where going are you?",
+     "D) Where you going are?"
+   ], answer:"B", points:5},
+
+  {question:"Find the synonym of \"important\":",
+   options:["A) Small","B) Serious","C) Easy","D) Necessary"], answer:"D", points:5},
+
+  {question:"Which sentence is correct?",
+   options:[
+     "A) He don't like coffee.",
+     "B) He doesn't likes coffee.",
+     "C) He deosn't like coffee.",
+     "D) He not like coffee."
+   ], answer:"C", points:5},
+
+  {question:"She has lived here___2018.",
+   options:["A) for","B) since","C) from","D) during"], answer:"B", points:5},
+
+  {question:"What does the word \"maintain\" mean?",
+   options:["A) increase","B) ignore","C) keep","D) replace"], answer:"C", points:5},
+];
+
+/* ====== SHUFFLE (random questions like C) ====== */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function formatTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+
+/* ====== STATE ====== */
+let questions = [];
+let idx = 0;
+let score = 0;
+let name = "";
+let timeLeft = 900; // 15 min
+let timerId = null;
+
+/* ====== ELEMENTS ====== */
+const readyScreen  = document.getElementById("readyScreen");
+const nameScreen   = document.getElementById("nameScreen");
+const quizScreen   = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+const btnYes = document.getElementById("btnYes");
+const btnNo = document.getElementById("btnNo");
+const cancelMsg = document.getElementById("cancelMsg");
+
+const username = document.getElementById("username");
+const btnStart = document.getElementById("btnStart");
+
+const progress = document.getElementById("progress");
+const timerEl = document.getElementById("timer");
+const qText = document.getElementById("qText");
+const optionsForm = document.getElementById("optionsForm");
+const btnNext = document.getElementById("btnNext");
+const warn = document.getElementById("warn");
+
+const resultText = document.getElementById("resultText");
+
+/* ====== READY SCREEN LOGIC ====== */
+btnYes.addEventListener("click", () => {
+  readyScreen.classList.add("hidden");
+  nameScreen.classList.remove("hidden");
+  username.focus();
+});
+
+btnNo.addEventListener("click", () => {
+  cancelMsg.style.display = "block";
+  btnYes.disabled = true;
+  btnNo.disabled = true;
+});
+
+/* ====== START QUIZ ====== */
+btnStart.addEventListener("click", () => {
+  const n = username.value.trim();
+  if(!n){
+    alert("Please enter your name");
+    username.focus();
+    return;
+  }
+  name = n;
+
+  // initialize
+  questions = shuffleArray(quiz); // RANDOM order
+  idx = 0;
+  score = 0;
+  timeLeft = 900;
+
+  nameScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+
+  startTimer();
+  renderQuestion();
+});
+
+function startTimer(){
+  timerEl.textContent = formatTime(timeLeft);
+  warn.textContent = "";
+  if(timerId) clearInterval(timerId);
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = formatTime(Math.max(timeLeft,0));
+
+    if(timeLeft <= 60 && timeLeft >= 0){
+      warn.innerHTML = "<b style='color:#b00020;'>Hurry! Less than 1 minute left.</b>";
+    }
+
+    if(timeLeft <= 0){
+      clearInterval(timerId);
+      timerId = null;
+      finishQuiz(true);
+    }
+  }, 1000);
+}
+
+function renderQuestion(){
+  const q = questions[idx];
+
+  progress.textContent = `Question ${idx+1} / ${questions.length}`;
+  qText.textContent = `${idx+1}. ${q.question}`;
+
+  optionsForm.innerHTML = "";
+  btnNext.disabled = true;
+
+  // Create radio options
+  q.options.forEach((opt, i) => {
+    const letter = ["A","B","C","D"][i];
+
+    const label = document.createElement("label");
+    label.className = "optlabel";
+
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "opt";
+    input.value = letter;
+
+    input.addEventListener("change", () => {
+      btnNext.disabled = false;
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode("○ " + opt));
+    const wrap = document.createElement("div");
+    wrap.className = "option";
+    wrap.appendChild(label);
+    optionsForm.appendChild(wrap);
+  });
+
+  btnNext.textContent = (idx === questions.length - 1) ? "Finish" : "Next";
+}
+
+function getSelectedAnswer(){
+  const c = optionsForm.querySelector('input[name="opt"]:checked');
+  return c ? c.value : null;
+}
+
+btnNext.addEventListener("click", (e) => {
+  e.preventDefault();
+
+  const ans = getSelectedAnswer();
+  if(!ans){
+    alert("Select an answer");
+    return;
+  }
+
+  // grade
+  if(ans === questions[idx].answer){
+    score += questions[idx].points;
+  }
+
+  idx++;
+
+  if(idx >= questions.length){
+    finishQuiz(false);
+  }else{
+    renderQuestion();
+  }
+});
+
+function finishQuiz(timeUp){
+  if(timerId){
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  quizScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  const total = quiz.reduce((sum,q)=>sum+q.points,0);
+
+  resultText.innerHTML =
+    `<b>${name}</b>, your final score: <b>${score}</b> marks (out of ${total}).` +
+    (timeUp ? `<br><br><b style="color:#b00020;">Time is up!</b>` : "");
+}
+</script>
+
+</body>
+</html>
